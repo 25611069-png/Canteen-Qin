@@ -30,13 +30,70 @@ function renderCart(){
  document.getElementById("cartTotal").textContent=rupiah(total);
  box.querySelectorAll("button[data-id]").forEach(btn=>btn.addEventListener("click",()=>{const id=btn.dataset.id;cart[id]+=Number(btn.dataset.delta);if(cart[id]<=0)delete cart[id];renderCart();}));
 }
-document.getElementById("menuFilters").addEventListener("click",e=>{if(!e.target.matches("button[data-filter]"))return;document.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));e.target.classList.add("active");renderMenu(e.target.dataset.filter);});
-document.getElementById("orderForm").addEventListener("submit",e=>{
- e.preventDefault();const ids=Object.keys(cart).filter(id=>cart[id]>0);if(!ids.length){alert("Please add at least one menu item.");return;}
- const form=Object.fromEntries(new FormData(e.currentTarget).entries());
- const lines=ids.map(id=>{const p=menu.find(x=>x.id==id);return `- ${p.name} x ${cart[id]} = ${rupiah(p.price*cart[id])}`;});
- const total=ids.reduce((sum,id)=>sum+menu.find(p=>p.id==id).price*cart[id],0);
- const message=`Hello Canteen Qin, I want to place an order:\n${lines.join("\n")}\nTotal: ${rupiah(total)}\nName: ${form.name}\nWhatsApp: ${form.phone}\nNotes: ${form.notes||"-"}`;
- window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank");
+document.getElementById("menuFilters").addEventListener("click",e=>{const GOOGLE_SCRIPT_URL = "https://docs.google.com/spreadsheets/d/1ONxwvQYZUrRKOsi0rf9QmHbzhScxXCHXgB-rvTMcrNE/edit?gid=877577859#gid=877577859";
+
+document.getElementById("orderForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const ids = Object.keys(cart).filter(id => cart[id] > 0);
+
+    if (ids.length === 0) {
+        alert("Please add at least one menu item.");
+        return;
+    }
+
+    const form = Object.fromEntries(
+        new FormData(e.currentTarget).entries()
+    );
+
+    const items = ids.map(id => {
+        const p = menu.find(x => x.id == id);
+        return `${p.name} x ${cart[id]}`;
+    }).join(", ");
+
+    const total = ids.reduce((sum, id) => {
+        return sum + menu.find(p => p.id == id).price * cart[id];
+    }, 0);
+
+    const orderData = {
+        name: form.name,
+        phone: form.phone,
+        items: items,
+        total: total,
+        notes: form.notes || ""
+    };
+
+    const submitButton = e.currentTarget.querySelector(
+        'button[type="submit"]'
+    );
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Sending order...";
+
+    try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: {
+                "Content-Type": "text/plain;charset=utf-8"
+            },
+            body: JSON.stringify(orderData)
+        });
+
+        alert("Order sent! Please wait for confirmation.");
+
+        Object.keys(cart).forEach(id => delete cart[id]);
+
+        renderCart();
+        e.currentTarget.reset();
+
+    } catch (error) {
+        alert("Failed to send order. Please try again.");
+        console.error(error);
+
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Continue Order via WhatsApp";
+    }
 });
 renderMenu();renderCart();
