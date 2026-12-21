@@ -30,7 +30,7 @@ function renderCart(){
  document.getElementById("cartTotal").textContent=rupiah(total);
  box.querySelectorAll("button[data-id]").forEach(btn=>btn.addEventListener("click",()=>{const id=btn.dataset.id;cart[id]+=Number(btn.dataset.delta);if(cart[id]<=0)delete cart[id];renderCart();}));
 }
-document.getElementById("menuFilters").addEventListener("click",e=>{const GOOGLE_SCRIPT_URL = "https://docs.google.com/spreadsheets/d/1ONxwvQYZUrRKOsi0rf9QmHbzhScxXCHXgB-rvTMcrNE/edit?gid=877577859#gid=877577859";
+document.getElementById("menuFilters").addEventListener("click",e=>{const GOOGLE_SCRIPT_URL = "https://docs.google.com/spreadsheets/d/1ONxwvQYZUrRKOsi0rf9QmHbzhScxXCHXgB-rvTMcrNE/edit?usp=sharing";
 
 document.getElementById("orderForm").addEventListener("submit", async (e) => {
     e.preventDefault();
